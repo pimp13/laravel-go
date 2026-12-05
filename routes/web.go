@@ -3,11 +3,15 @@ package routes
 import (
 	"net/http"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/dashboard"
+	"app/handlers/registrations"
+	"app/handlers/sessions"
 	"app/handlers/welcome"
 )
 
@@ -18,6 +22,22 @@ func Web(route *routing.Router, cfg *config.Config) {
 		mr.Get("/", func(r *web.Request) *web.Response {
 			return inertia.Render("About", inertia.Props{"testProp": "Hello prop sended az go be react js"})
 		})
+	})
+
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/register", registrations.Create).Name("register")
+		route.Post("/register", registrations.Store)
+
+		route.Get("/login", sessions.Create).Name("login")
+		route.Post("/login", sessions.Store)
+	})
+
+	// خروج
+	route.Post("/logout", sessions.Destroy).Name("logout")
+
+	// صفحات محافظت‌شده
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/dashboard", dashboard.Show).Name("dashboard")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
