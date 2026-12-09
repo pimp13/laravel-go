@@ -17,6 +17,36 @@ func API(route *routing.Router, cfg *config.Config) {
 		tr.Get("/v1", testHandler)
 	})
 
+	route.Get("/test2", func(r *web.Request) *web.Response {
+
+		// desc := "hello wirkd"
+		// category := models.Category{
+		// 	Title:       "hello world",
+		// 	Slug:        "slug-test",
+		// 	Description: &desc,
+		// }
+		// if err := model.Create(r, &category); err != nil {
+		// 	return web.Fail(err)
+		// }
+
+		return web.JSON(map[string]any{
+			"hello": "world",
+			"cfg":   cfg.App,
+		})
+
+	})
+
+	route.Get("/categories", func(r *web.Request) *web.Response {
+		categories, err := db.Table("categories").Get[models.Category](r.Context())
+		if err != nil {
+			return web.Fail(err)
+		}
+		return web.JSON(map[string]any{
+			"ok":   true,
+			"data": categories,
+		})
+	})
+
 }
 
 func testHandler(r *web.Request) *web.Response {

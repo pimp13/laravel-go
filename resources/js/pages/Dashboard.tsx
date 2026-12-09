@@ -10,9 +10,10 @@ interface Auth {
 
 type Props = {
   auth: Auth;
+  categories: any;
 };
 
-export default function Dashboard({ auth }: Props) {
+export default function Dashboard({ auth, categories }: Props) {
   const { post, processing } = useForm({});
 
   const handleLogout = (e: any) => {
@@ -21,6 +22,7 @@ export default function Dashboard({ auth }: Props) {
       // پس از خروج، اینرشیا به‌طور خودکار ریدایرکت بک‌اند را دنبال می‌کند
     });
   };
+  console.log(categories, auth);
 
   return (
     <>
@@ -75,4 +77,3 @@ export default function Dashboard({ auth }: Props) {
     </>
   );
 }
-

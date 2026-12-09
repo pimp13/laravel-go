@@ -21,5 +21,7 @@ func database(ctx context.Context) error {
 		user.Email = "test@example.com"
 	})
 
+	// _, err := factories.Category.Create()
+
 	return err
 }
