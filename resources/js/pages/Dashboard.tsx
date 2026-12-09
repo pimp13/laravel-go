@@ -22,7 +22,6 @@ export default function Dashboard({ auth, categories }: Props) {
       // پس از خروج، اینرشیا به‌طور خودکار ریدایرکت بک‌اند را دنبال می‌کند
     });
   };
-  console.log(categories, auth);
 
   return (
     <>
@@ -55,13 +54,17 @@ export default function Dashboard({ auth, categories }: Props) {
 
         {/* محتوای اصلی */}
         <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900">
+          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900 flex flex-col gap-2">
             <h6 className="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-200">
               User Information
             </h6>
 
             <pre className="overflow-x-auto rounded-lg bg-gray-950 p-4 text-sm leading-6 text-green-400">
               <code>{JSON.stringify(auth, null, 2)}</code>
+            </pre>
+
+            <pre className="overflow-x-auto rounded-lg bg-gray-950 p-4 text-sm leading-6 text-green-400">
+              <code>{JSON.stringify(categories, null, 2)}</code>
             </pre>
           </div>
 
