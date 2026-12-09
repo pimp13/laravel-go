@@ -72,7 +72,7 @@ type User struct {
 
 func main() {
 	user := User{
-		FirstName: "pouya",
+		FirstName: "pOuya",
 		LastName:  "GHAZANFARY",
 		Email:     "             TEST@GMAIL.COM            ",
 	}
