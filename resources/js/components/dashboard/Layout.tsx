@@ -25,6 +25,11 @@ const menus = [
     href: "/about",
     icon: BoxDashedIcon,
   },
+  {
+    label: "دسته بندی",
+    href: "/dashboard/category",
+    icon: BoxDashedIcon,
+  },
 ];
 
 export function DashboardLayout({ children }: Props) {

@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/dashboard/category"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
@@ -40,8 +41,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/logout", sessions.Destroy).Name("logout")
 
 	// صفحات محافظت‌شده
-	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
-		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+	route.Middleware(auth.Authenticate{}).Prefix("dashboard").Group(func(route *routing.Router) {
+		route.Get("/", dashboard.Show).Name("dashboard")
+		route.Get("/category", category.Show)
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
