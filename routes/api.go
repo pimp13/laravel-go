@@ -2,13 +2,65 @@ package routes
 
 import (
 	"app/models"
+	"fmt"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
+
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
 )
+
+type Item struct {
+	SKU  string `json:"sku"`
+	Name string `json:"name"`
+}
+
+func (i *Item) Rules() validation.Rules {
+	return validation.For(i,
+		rule.Field(&i.SKU, rule.Required, rule.Max(255), rule.Min(3) /*model.Unique[models.Post]()*/),
+		rule.Field(&i.Name, rule.Required),
+	)
+}
+
+type StoreUserRequest struct {
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Age      int    `json:"age"`
+	Password string `json:"password"`
+}
+
+func (f *StoreUserRequest) Rules() validation.Rules {
+	fmt.Println("VALIDATION RULES CALLED")
+
+	return validation.For(f,
+		rule.Field(
+			&f.Name,
+			rule.Required,
+			rule.Min(3),
+			rule.Max(50),
+		),
+		rule.Field(
+			&f.Email,
+			rule.Required,
+			rule.Email,
+		),
+		rule.Field(
+			&f.Age,
+			rule.Required,
+			rule.Min(18),
+			rule.Max(100),
+		),
+		rule.Field(
+			&f.Password,
+			rule.Required,
+			rule.Min(8),
+		),
+	)
+}
 
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
@@ -34,6 +86,22 @@ func API(route *routing.Router, cfg *config.Config) {
 			"cfg":   cfg.App,
 		})
 
+	})
+
+	route.Post("/go", func(r *web.Request) *web.Response {
+
+		form, err := r.Validate[StoreUserRequest]()
+
+		fmt.Printf("FORM: %+v\n", form)
+		fmt.Printf("ERROR: %v\n", err)
+
+		if err != nil {
+			return web.Fail(err)
+		}
+
+		return web.JSON(map[string]any{
+			"data2": form,
+		})
 	})
 
 	route.Get("/categories", func(r *web.Request) *web.Response {
