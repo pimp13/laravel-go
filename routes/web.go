@@ -18,6 +18,10 @@ import (
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
 
+	route.Get("/about", func(r *web.Request) *web.Response {
+		return inertia.Render("About", inertia.Props{})
+	})
+
 	route.Prefix("my").Group(func(mr *routing.Router) {
 		mr.Get("/", func(r *web.Request) *web.Response {
 			return inertia.Render("About", inertia.Props{"testProp": "Hello prop sended az go be react js"})
