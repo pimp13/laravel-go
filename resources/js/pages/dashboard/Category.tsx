@@ -11,7 +11,7 @@ export default function CategoryPage({ categories }: { categories: any }) {
       </div>
 
       {categories.map((category: any) => (
-        <div>
+        <div key={category.id}>
           <p>{category.title}</p>
           <p>{category?.description ?? ""}</p>
         </div>
