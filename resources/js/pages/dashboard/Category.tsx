@@ -1,5 +1,8 @@
 import { DashboardLayout } from "@/components/dashboard/Layout";
 
+const imageURL =
+  "https://mamp.one/wp-content/uploads/2024/09/image-resources2.jpg";
+
 export default function CategoryPage({ categories }: { categories: any }) {
   console.log({ categories });
 
