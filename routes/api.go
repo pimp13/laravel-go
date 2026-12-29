@@ -66,6 +66,7 @@ func (f *StoreUserRequest) Rules() validation.Rules {
 func ssoRoutes(route *routing.Router, cfg *config.Config) {
 	route.Prefix("/auth").Group(func(a *routing.Router) {
 		a.Get("/login", sso.Login)
+		a.Get("/callback", sso.Callback)
 	})
 }
 

@@ -29,9 +29,8 @@ type User struct {
 
 	Meta db.JSON[map[string]any] `json:"meta" db:",default"`
 
-	CreatedAt time.Time  `json:"created_at"`
-	UpdatedAt time.Time  `json:"updated_at"`
-	DeletedAt *time.Time `json:"-"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	// Relations
 	Profile    *Profile       `json:"profile,omitzero" model:"has_one"`
