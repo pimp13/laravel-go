@@ -393,6 +393,20 @@ func Login(r *web.Request) *web.Response {
 
 }
 
+// GET /api/auth/callback?code=...&state=...
+// Callback handles the authorization response from the central SSO provider.
+//
+// @Summary      Handle SSO callback
+// @Description  Validates the authorization state, exchanges the authorization code for tokens, retrieves the user's profile, and creates a local authenticated session.
+// @Tags         auth
+// @Produce      json
+// @Param        code query string false "Authorization code returned by the SSO provider" example(authorization_code)
+// @Param        state query string false "State parameter used to validate the authentication request" example(random_state)
+// @Param        error query string false "SSO authorization error" example(access_denied)
+// @Param        error_description query string false "Human-readable authorization error description"
+// @Success      302 {string} string "Redirect to the frontend after authentication"
+// @Failure      302 {string} string "Redirect to the frontend login page with an error"
+// @Router       /api/auth/callback [get]
 func Callback(r *web.Request) *web.Response {
 	svc := services.From(r)
 
@@ -495,6 +509,30 @@ func Callback(r *web.Request) *web.Response {
 	}
 
 	return web.Redirect(frontend + returnTo)
+}
+
+// GET /api/auth/me
+// Me returns the currently authenticated user's profile.
+//
+// @Summary      Get current authenticated user
+// @Description  Returns the user profile stored in the local session. Requires a valid session cookie.
+// @Tags         auth
+// @Produce      json
+// @Security     CookieAuth
+// @Success      200 {object} MeResponse
+// @Failure      401 {object} AuthErrorResponse "User is not authenticated"
+// @Router       /api/auth/me [get]
+func Me(r *web.Request) *web.Response {
+	sessionData, ok := r.Session().Value[SessionData](SessionKey)
+	if !ok || sessionData.User == nil {
+		return web.Fail(errors.New("authenticated required!"))
+	}
+
+	return web.JSON(map[string]any{
+		"success":       true,
+		"authenticated": true,
+		"user":          sessionData.User,
+	})
 }
 
 func clearSSOTemp(session *session.Session, data *SessionData) {
