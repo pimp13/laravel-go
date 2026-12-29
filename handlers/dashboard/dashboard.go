@@ -16,7 +16,6 @@ func Show(r *web.Request) *web.Response {
 	}
 	inertia.Flash(r, "message", "User created successfully!")
 	return inertia.Render("dashboard/Wall", inertia.Props{
-		"name":       user.Name,
 		"auth":       user,
 		"categories": categories,
 		"cardText":   "Hello World!!",

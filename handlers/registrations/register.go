@@ -37,15 +37,15 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	hashed, err := hash.Make(r, form.Password)
-	if err != nil {
-		return web.Fail(err)
-	}
+	// hashed, err := hash.Make(r, form.Password)
+	// if err != nil {
+	// 	return web.Fail(err)
+	// }
 
 	user := models.User{
-		Name:     form.Name,
+		// Name:
+		// Password:
 		Email:    form.Email,
-		Password: hashed,
 	}
 	if err := model.Create(r, &user); err != nil {
 		return web.Fail(err)

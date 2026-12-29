@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"app/handlers/sso"
 	"app/models"
 	"fmt"
 
@@ -62,6 +63,12 @@ func (f *StoreUserRequest) Rules() validation.Rules {
 	)
 }
 
+func ssoRoutes(route *routing.Router, cfg *config.Config) {
+	route.Prefix("/auth").Group(func(a *routing.Router) {
+		a.Get("/login", sso.Login)
+	})
+}
+
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
 
@@ -115,6 +122,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		})
 	})
 
+	ssoRoutes(route, cfg)
 }
 
 func testHandler(r *web.Request) *web.Response {
