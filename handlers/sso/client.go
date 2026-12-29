@@ -1,7 +1,7 @@
 package sso
 
-/*
 import (
+	"app/services"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -14,6 +14,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"go.laravel.com/cache"
 )
 
 const (
@@ -43,13 +45,14 @@ type SSOClientService interface {
 }
 
 type ssoClientService struct {
-	// cfg        config.SSOConfig
+	cfg        services.SSO
 	httpClient *http.Client
 	// cache      *redis.Cache
 }
 
-func NewSSOClientService() SSOClientService {
+func NewSSOClientService(cfg services.SSO) SSOClientService {
 	return &ssoClientService{
+		cfg: cfg,
 		httpClient: &http.Client{
 			Timeout: 15 * time.Second,
 			Transport: &http.Transport{
@@ -235,9 +238,9 @@ func (c *ssoClientService) Introspect(
 	}
 
 	// Redis is optional. If unavailable, call SSO directly.
-	if c.cache == nil {
-		return c.introspectRemote(ctx, token)
-	}
+	// if c.cache == nil {
+	// 	return c.introspectRemote(ctx, token)
+	// }
 
 	// Never put the raw access token in a Redis key.
 	tokenHash := sha256.Sum256([]byte(token))
@@ -248,9 +251,8 @@ func (c *ssoClientService) Introspect(
 		hex.EncodeToString(tokenHash[:]),
 	)
 
-	return redis.Remember[*IntrospectResponse](
+	return cache.Remember(
 		ctx,
-		c.cache,
 		cacheKey,
 		introspectCacheTTL,
 		func(ctx context.Context) (*IntrospectResponse, error) {
@@ -318,4 +320,3 @@ func (c *ssoClientService) introspectRemote(
 
 	return &result, nil
 }
-*/
