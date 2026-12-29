@@ -1,5 +1,6 @@
 package sso
 
+const SessionKey = "__auth__"
 
 type TokenResponse struct {
 	AccessToken string `json:"access_token"`
@@ -19,19 +20,6 @@ type UserInfo struct {
 	Status      string   `json:"status"`
 }
 
-type IntrospectResponse struct {
-	Active      bool     `json:"active"`
-	Sub         string   `json:"sub,omitempty"`
-	ClientID    string   `json:"client_id,omitempty"`
-	Email       string   `json:"email,omitempty"`
-	Role        string   `json:"role,omitempty"`
-	Scope       string   `json:"scope,omitempty"`
-	TokenType   string   `json:"token_type,omitempty"`
-	Exp         int64    `json:"exp,omitempty"`
-	Iat         int64    `json:"iat,omitempty"`
-	Permissions []string `json:"permissions,omitempty"`
-}
-
 // SessionUser داده‌ای که در session این سامانه نگه می‌داریم
 type SessionUser struct {
 	ID          string   `json:"id"`
@@ -40,4 +28,15 @@ type SessionUser struct {
 	Role        string   `json:"role"`
 	Permissions []string `json:"permissions"`
 	Status      string   `json:"status"`
+}
+
+type SessionData struct {
+	User           *SessionUser `json:"user,omitempty"`
+	AccessToken    string       `json:"access_token,omitempty"`
+	TokenExpiresAt int64        `json:"token_expires_at,omitempty"`
+
+	// Temporary OAuth / SSO flow data.
+	SSOState    string `json:"sso_state,omitempty"`
+	SSOVerifier string `json:"sso_verifier,omitempty"`
+	ReturnTo    string `json:"return_to,omitempty"`
 }

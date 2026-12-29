@@ -6,12 +6,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
+	"net/url"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
-	"go.laravel.com/cache"
 	"go.laravel.com/db"
+	"go.laravel.com/session"
 	"go.laravel.com/web"
 )
 
@@ -330,31 +332,174 @@ func syncSSOUser(
 	return &localUser, nil
 }
 
+// GET /api/auth/login?return_to=/dashboard
+// Login initiates the SSO authentication flow.
+//
+// @Summary      Initiate SSO login
+// @Description  Generates PKCE credentials and a CSRF-protected state, stores temporary authentication data in the session, and redirects the user to the central SSO authorization endpoint.
+// @Tags         auth
+// @Produce      json
+// @Param        return_to query string false "Frontend path to redirect to after successful authentication" example(/dashboard)
+// @Success      302 {string} string "Redirect to the central SSO authorization endpoint"
+// @Failure      500 {object} AuthErrorResponse "Failed to generate PKCE, state, or save session"
+// @Router       /api/auth/login [get]
 func Login(r *web.Request) *web.Response {
 	svc := services.From(r)
 
-	i, err := cache.Add(r, "laravel-go-app:test:sso", "HelloWorld I LOVE GO", time.Minute*5)
-	fmt.Println("i ====>", i)
+	var query LoginQuery
+	if err := r.QueryInto(&query); err != nil {
+		return web.Fail(err)
+	}
+
+	verifier, challenge, err := GeneratePKCE()
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return web.JSON(map[string]any{
-		"client_id": svc.SSO.ClientID,
-	}).WithStatus(200)
+	state, err := GenerateState()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	returnTo := strings.TrimSpace(query.ReturnTo)
+	if returnTo != "" && (!strings.HasPrefix(returnTo, "/") || strings.HasPrefix(returnTo, "//")) {
+		returnTo = ""
+	}
+
+	// session, ok := r.Session().Value[SessionData](SessionKey)
+	// if !ok {
+	// 	return web.Fail(errors.New("failed get sso session"))
+	// }
+	// session.SSOState = state
+	// session.SSOVerifier = verifier
+	// session.ReturnTo = returnTo
+
+	// Start a fresh session ID before OAuth flow.
+	r.Session().Regenerate()
+	data := &SessionData{
+		SSOState:    state,
+		SSOVerifier: verifier,
+		ReturnTo:    returnTo,
+	}
+	r.Session().Put(SessionKey, data)
+
+	return web.Redirect(BuildAuthorizeURL(&svc.SSO, state, challenge))
+
+	// i, err := cache.Add(r, "laravel-go-app:test:sso", "HelloWorld I LOVE GO", time.Minute*5)
+	// fmt.Println("i ====>", i)
+	// if err != nil {
+	// 	return web.Fail(err)
+	// }
+
 }
 
 func Callback(r *web.Request) *web.Response {
 	svc := services.From(r)
 
-	val, ok, err := cache.Get[string](r, "laravel-go-app:test:sso")
-	fmt.Println("ok ====>", ok)
-	if err != nil {
-		return web.Fail(err)
+	var query CallbackQuery
+	if err := r.QueryInto(&query); err != nil {
+		return web.Redirect(svc.SSO.FrontendURL + "/login?error=invalid_callback")
 	}
 
-	return web.JSON(map[string]any{
-		"client_id":   svc.SSO.FrontendURL,
-		"cache_value": val,
-	}).WithStatus(200)
+	code := query.Code
+	state := query.State
+	errParam := query.Error
+	errDesc := query.ErrorDescription
+	frontend := svc.SSO.FrontendURL
+
+	if errParam != "" {
+		msg := errDesc
+		if msg == "" {
+			msg = errParam
+		}
+		return web.Redirect(frontend + "/login?error=" + url.QueryEscape(msg))
+	}
+
+	sessionData, ok := r.Session().Value[SessionData](SessionKey)
+	if !ok || sessionData.SSOState == "" || sessionData.SSOState != state || code == "" {
+		return web.Redirect(frontend + "/login?error=invalid_state")
+	}
+
+	token, err := ExchangeCode(r, &svc.SSO, code, sessionData.SSOVerifier)
+	if err != nil {
+		log.Printf("Callback.ExchangeCode ==> %v\n", err)
+		clearSSOTemp(r.Session(), &sessionData)
+		return web.Redirect(frontend + "/login?error=sso_failed-1")
+	}
+
+	profile, err := GetUserInfo(r, &svc.SSO, token.AccessToken)
+	if err != nil {
+		log.Printf("Callback.GetUserInfo ==> %v\n", err)
+		clearSSOTemp(r.Session(), &sessionData)
+		return web.Redirect(frontend + "/login?error=sso_failed-2")
+	}
+
+	log.Printf("SSO User authenticated:")
+	log.Printf("User ID: %s", profile.Sub)
+	log.Printf("Email: %s", profile.Email)
+	log.Printf("Name: %s", profile.Name)
+	log.Printf("Role: %s", profile.Role)
+	log.Printf("Permissions: %+v", profile.Permissions)
+	log.Printf("Status: %s", profile.Status)
+	log.Printf("------------------------------")
+
+	// Validate central SSO account status.
+	if profile.Status != "active" {
+		clearSSOTemp(r.Session(), &sessionData)
+		return web.Redirect(frontend + "/login?error=account_inactive")
+	}
+
+	// Synchronize central SSO user with local database.
+	localUser, err := syncSSOUser(
+		r,
+		profile,
+		svc.SSO,
+	)
+	if err != nil {
+		log.Printf("failed to synchronize SSO user: %v\n", err)
+		clearSSOTemp(r.Session(), &sessionData)
+		return web.Redirect(frontend + "/login?error=user_sync_failed")
+	}
+
+	// Respect local account restrictions.
+	if localUser.Status != models.UserStatusActive {
+		clearSSOTemp(r.Session(), &sessionData)
+		return web.Redirect(frontend + "/login?error=account_inactive")
+	}
+
+	displayName := localUser.Email
+	if localUser.Profile != nil && localUser.Profile.DisplayName != "" {
+		displayName = localUser.Profile.DisplayName
+	}
+	// Create local authenticated session.
+	sessionData.User = &SessionUser{
+		ID:          localUser.ID.String(),
+		Email:       localUser.Email,
+		Name:        displayName,
+		Role:        profile.Role,
+		Permissions: profile.Permissions,
+		Status:      string(localUser.Status),
+	}
+
+	sessionData.AccessToken = token.AccessToken
+	sessionData.TokenExpiresAt = time.Now().UnixMilli() + token.ExpiresIn*1000
+	sessionData.SSOState = ""
+	sessionData.SSOVerifier = ""
+	returnTo := sessionData.ReturnTo
+	sessionData.ReturnTo = ""
+
+	r.Session().Put(SessionKey, sessionData)
+
+	if returnTo == "" || !strings.HasPrefix(returnTo, "/") {
+		returnTo = svc.SSO.AfterLoginPath
+	}
+
+	return web.Redirect(frontend + returnTo)
+}
+
+func clearSSOTemp(session *session.Session, data *SessionData) {
+	data.SSOState = ""
+	data.SSOVerifier = ""
+	data.ReturnTo = ""
+	session.Put(SessionKey, data)
 }
