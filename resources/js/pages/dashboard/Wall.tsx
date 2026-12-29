@@ -1,6 +1,6 @@
 import { DashboardLayout } from "@/components/dashboard/Layout";
 import { useForm, Head, usePage } from "@inertiajs/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface Auth {
   created_at: string;
@@ -16,10 +16,21 @@ type Props = {
   cardText: string;
 };
 
-export default function Dashboard({ auth, categories, cardText }: Props) {
+export default function Dashboard({ cardText, userSession }: any) {
+  console.log({ cardText, userSession });
   const [show, setShow] = useState<boolean>(true);
   const { post, processing } = useForm({});
   const { flash } = usePage();
+
+  useEffect(() => {
+    fetch("http://localhost:8000/api/auth/me", {
+      method: "GET",
+      credentials: "include",
+    })
+      .then((res) => res.json())
+      .then((data) => console.log(data))
+      .catch((err) => console.log("err", err));
+  }, []);
 
   const msgFromGo = flash.message;
   console.log(msgFromGo);
@@ -31,6 +42,16 @@ export default function Dashboard({ auth, categories, cardText }: Props) {
     });
   };
 
+  const handleLogoutSSO = () => {
+    fetch("http://localhost:8000/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((res) => res.json())
+      .then((data) => console.log(data))
+      .catch((err) => console.log("err", err));
+  };
+
   return (
     <>
       <Head title="داشبورد" />
@@ -40,11 +61,11 @@ export default function Dashboard({ auth, categories, cardText }: Props) {
         </h6>
 
         <pre className="overflow-x-auto rounded-lg bg-gray-950 p-4 text-sm leading-6 text-green-400">
-          <code>{JSON.stringify(auth, null, 2)}</code>
+          {/* <code>{JSON.stringify(auth, null, 2)}</code> */}
         </pre>
 
         <pre className="overflow-x-auto rounded-lg bg-gray-950 p-4 text-sm leading-6 text-green-400">
-          <code>{JSON.stringify(categories, null, 2)}</code>
+          {/* <code>{JSON.stringify(categories, null, 2)}</code> */}
         </pre>
       </div>
 
@@ -54,6 +75,15 @@ export default function Dashboard({ auth, categories, cardText }: Props) {
             محتوای داشبورد شما در اینجا قرار می‌گیرد.
           </p>
         </div>
+      </div>
+
+      <div>
+        <button
+          onClick={handleLogoutSSO}
+          className="bg-blue-500 px-3.5 py-2.5 text-neutral-50 rounded-lg"
+        >
+          click me
+        </button>
       </div>
     </>
   );

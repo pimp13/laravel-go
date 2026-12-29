@@ -18,28 +18,6 @@ import (
 	"go.laravel.com/cache"
 )
 
-// type ssoClientService struct {
-// 	cfg        services.SSO
-// 	httpClient *http.Client
-// 	// cache      *redis.Cache
-// }
-
-// func NewSSOClientService(cfg services.SSO) *ssoClientService {
-// 	return &ssoClientService{
-// 		cfg: cfg,
-// 		httpClient: &http.Client{
-// 			Timeout: 15 * time.Second,
-// 			Transport: &http.Transport{
-// 				MaxIdleConns:          100,
-// 				MaxIdleConnsPerHost:   20,
-// 				IdleConnTimeout:       90 * time.Second,
-// 				TLSHandshakeTimeout:   5 * time.Second,
-// 				ResponseHeaderTimeout: 10 * time.Second,
-// 			},
-// 		},
-// 	}
-// }
-
 const (
 	introspectCacheTTL = 5 * time.Second
 	maxResponseSize    = 1 << 20 // 1 MB

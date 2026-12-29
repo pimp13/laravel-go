@@ -41,7 +41,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/logout", sessions.Destroy).Name("logout")
 
 	// صفحات محافظت‌شده
-	route.Middleware(auth.Authenticate{}).Prefix("dashboard").Group(func(route *routing.Router) {
+	// Middleware(auth.Authenticate{})
+	route.Prefix("dashboard").Group(func(route *routing.Router) {
 		route.Get("/", dashboard.Show).Name("dashboard")
 		route.Get("/category", category.Show)
 	})

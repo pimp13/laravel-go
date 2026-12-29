@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -525,7 +526,10 @@ func Callback(r *web.Request) *web.Response {
 func Me(r *web.Request) *web.Response {
 	sessionData, ok := r.Session().Value[SessionData](SessionKey)
 	if !ok || sessionData.User == nil {
-		return web.Fail(errors.New("authenticated required!"))
+		return web.JSON(map[string]any{
+			"success": false,
+			"message": "authenticated required!",
+		}).WithStatus(http.StatusUnauthorized)
 	}
 
 	return web.JSON(map[string]any{
@@ -533,6 +537,55 @@ func Me(r *web.Request) *web.Response {
 		"authenticated": true,
 		"user":          sessionData.User,
 	})
+}
+
+// POST /api/auth/logout
+// Logout destroys the current local authentication session.
+//
+// @Summary      Logout current user
+// @Description  Destroys the current session and clears the session cookie.
+// @Tags         auth
+// @Produce      json
+// @Security     CookieAuth
+// @Success      200 {object} LogoutResponse
+// @Router       /api/auth/logout [post]
+func Logout(r *web.Request) *web.Response {
+	r.Session().Invalidate()
+	val := r.Session().Get(SessionKey)
+	return web.JSON(map[string]any{
+		"success": true,
+		"user":    val,
+	})
+}
+
+// GET /api/auth/introspect
+// Introspect validates the access token associated with the current session.
+//
+// @Summary      Introspect current SSO access token
+// @Description  Validates the SSO access token stored in the authenticated local session by calling the central SSO introspection endpoint.
+// @Tags         auth
+// @Produce      json
+// @Security     CookieAuth
+// @Success      200 {object} IntrospectResponse
+// @Failure      401 {object} AuthErrorResponse "User is not authenticated or access token is missing"
+// @Failure      502 {object} AuthErrorResponse "Central SSO introspection request failed"
+// @Router       /api/auth/introspect [get]
+func IntrospectHandler(r *web.Request) *web.Response {
+	sessionData, ok := r.Session().Value[SessionData](SessionKey)
+	if !ok || sessionData.User == nil {
+		return web.JSON(map[string]any{
+			"success": false,
+			"message": "authenticated required!",
+		}).WithStatus(http.StatusUnauthorized)
+	}
+
+	svc := services.From(r)
+	result, err := Introspect(r, &svc.SSO, sessionData.AccessToken)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(result)
 }
 
 func clearSSOTemp(session *session.Session, data *SessionData) {

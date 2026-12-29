@@ -67,6 +67,9 @@ func ssoRoutes(route *routing.Router, cfg *config.Config) {
 	route.Prefix("/auth").Group(func(a *routing.Router) {
 		a.Get("/login", sso.Login)
 		a.Get("/callback", sso.Callback)
+		a.Get("/me", sso.Me)
+		a.Post("/logout", sso.Logout)
+		a.Get("/introspect", sso.IntrospectHandler)
 	})
 }
 
