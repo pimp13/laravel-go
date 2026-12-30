@@ -367,7 +367,7 @@ func Login(r *web.Request) *web.Response {
 		returnTo = ""
 	}
 
-	// session, ok := r.Session().Value[SessionData](SessionKey)
+	// session, ok := FromSession(r.Session())
 	// if !ok {
 	// 	return web.Fail(errors.New("failed get sso session"))
 	// }
@@ -430,7 +430,7 @@ func Callback(r *web.Request) *web.Response {
 		return web.Redirect(frontend + "/login?error=" + url.QueryEscape(msg))
 	}
 
-	sessionData, ok := r.Session().Value[SessionData](SessionKey)
+	sessionData, ok := FromSession(r.Session())
 	if !ok || sessionData.SSOState == "" || sessionData.SSOState != state || code == "" {
 		return web.Redirect(frontend + "/login?error=invalid_state")
 	}
@@ -438,14 +438,14 @@ func Callback(r *web.Request) *web.Response {
 	token, err := ExchangeCode(r, &svc.SSO, code, sessionData.SSOVerifier)
 	if err != nil {
 		log.Printf("Callback.ExchangeCode ==> %v\n", err)
-		clearSSOTemp(r.Session(), &sessionData)
+		clearSSOTemp(r.Session(), sessionData)
 		return web.Redirect(frontend + "/login?error=sso_failed-1")
 	}
 
 	profile, err := GetUserInfo(r, &svc.SSO, token.AccessToken)
 	if err != nil {
 		log.Printf("Callback.GetUserInfo ==> %v\n", err)
-		clearSSOTemp(r.Session(), &sessionData)
+		clearSSOTemp(r.Session(), sessionData)
 		return web.Redirect(frontend + "/login?error=sso_failed-2")
 	}
 
@@ -460,7 +460,7 @@ func Callback(r *web.Request) *web.Response {
 
 	// Validate central SSO account status.
 	if profile.Status != "active" {
-		clearSSOTemp(r.Session(), &sessionData)
+		clearSSOTemp(r.Session(), sessionData)
 		return web.Redirect(frontend + "/login?error=account_inactive")
 	}
 
@@ -472,13 +472,13 @@ func Callback(r *web.Request) *web.Response {
 	)
 	if err != nil {
 		log.Printf("failed to synchronize SSO user: %v\n", err)
-		clearSSOTemp(r.Session(), &sessionData)
+		clearSSOTemp(r.Session(), sessionData)
 		return web.Redirect(frontend + "/login?error=user_sync_failed")
 	}
 
 	// Respect local account restrictions.
 	if localUser.Status != models.UserStatusActive {
-		clearSSOTemp(r.Session(), &sessionData)
+		clearSSOTemp(r.Session(), sessionData)
 		return web.Redirect(frontend + "/login?error=account_inactive")
 	}
 
@@ -489,6 +489,7 @@ func Callback(r *web.Request) *web.Response {
 	// Create local authenticated session.
 	sessionData.User = &SessionUser{
 		ID:          localUser.ID.String(),
+		SSOSubject:  profile.Sub,
 		Email:       localUser.Email,
 		Name:        displayName,
 		Role:        profile.Role,
@@ -524,11 +525,25 @@ func Callback(r *web.Request) *web.Response {
 // @Failure      401 {object} AuthErrorResponse "User is not authenticated"
 // @Router       /api/auth/me [get]
 func Me(r *web.Request) *web.Response {
-	sessionData, ok := r.Session().Value[SessionData](SessionKey)
-	if !ok || sessionData.User == nil {
+	sessionData, ok := FromSession(r.Session())
+	if !ok || sessionData.User == nil || sessionData == nil {
 		return web.JSON(map[string]any{
 			"success": false,
 			"message": "authenticated required!",
+		}).WithStatus(http.StatusUnauthorized)
+	}
+	context, ok := FromContext(r)
+	if !ok {
+		return web.JSON(map[string]any{
+			"success": false,
+			"message": "authenticated required!!",
+		}).WithStatus(http.StatusUnauthorized)
+	}
+	context2, ok := r.Value(authUserKey{}).(*SessionUser)
+	if !ok {
+		return web.JSON(map[string]any{
+			"success": false,
+			"message": "authenticated required!!",
 		}).WithStatus(http.StatusUnauthorized)
 	}
 
@@ -536,6 +551,9 @@ func Me(r *web.Request) *web.Response {
 		"success":       true,
 		"authenticated": true,
 		"user":          sessionData.User,
+		"session":       sessionData,
+		"context":       context,
+		"context2":      context2,
 	})
 }
 
@@ -571,8 +589,8 @@ func Logout(r *web.Request) *web.Response {
 // @Failure      502 {object} AuthErrorResponse "Central SSO introspection request failed"
 // @Router       /api/auth/introspect [get]
 func IntrospectHandler(r *web.Request) *web.Response {
-	sessionData, ok := r.Session().Value[SessionData](SessionKey)
-	if !ok || sessionData.User == nil {
+	sessionData, ok := FromSession(r.Session())
+	if !ok || sessionData.User == nil || sessionData == nil {
 		return web.JSON(map[string]any{
 			"success": false,
 			"message": "authenticated required!",

@@ -23,6 +23,7 @@ type UserInfo struct {
 // SessionUser داده‌ای که در session این سامانه نگه می‌داریم
 type SessionUser struct {
 	ID          string   `json:"id"`
+	SSOSubject  string   `json:"sso_subject"`
 	Email       string   `json:"email"`
 	Name        string   `json:"name"`
 	Role        string   `json:"role"`

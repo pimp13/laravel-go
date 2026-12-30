@@ -13,6 +13,7 @@ import (
 	"app/handlers/dashboard/category"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
+	"app/handlers/sso"
 	"app/handlers/welcome"
 )
 
@@ -42,7 +43,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	// صفحات محافظت‌شده
 	// Middleware(auth.Authenticate{})
-	route.Prefix("dashboard").Group(func(route *routing.Router) {
+	route.Prefix("dashboard").Middleware(sso.RequireAuth{
+		CheckSSO: true,
+	}).Group(func(route *routing.Router) {
 		route.Get("/", dashboard.Show).Name("dashboard")
 		route.Get("/category", category.Show)
 	})

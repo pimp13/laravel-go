@@ -73,7 +73,7 @@ export default function Login() {
                 <input
                   id="remember"
                   type="checkbox"
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded transition"
                   checked={data.remember}
                   onChange={(e) => setData("remember", e.target.checked)}
                 />
@@ -91,20 +91,9 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={processing}
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition cursor-pointer"
               >
                 {processing ? "در حال ورود..." : "ورود"}
-              </button>
-
-              <button
-                type="submit"
-                onClick={() =>
-                  (window.location.href =
-                    "http://localhost:8000/api/auth/login?return_to=/dashboard")
-                }
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-              >
-                Login with SSO
               </button>
             </div>
 
@@ -116,6 +105,30 @@ export default function Login() {
               >
                 حساب کاربری ندارید؟ ثبت‌نام کنید
               </Link>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="submit"
+                onClick={() =>
+                  (window.location.href =
+                    "http://localhost:8000/api/auth/login?return_to=/dashboard")
+                }
+                className="group relative w-full flex justify-center py-2 px-4 border border-mist-700 text-sm font-medium rounded-md text-neutral-900 bg-neutral-50 hover:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 transition cursor-pointer"
+              >
+                Login with SSO
+              </button>
+
+              <button
+                type="submit"
+                onClick={() =>
+                  (window.location.href =
+                    "http://localhost:8000/api/auth/login?return_to=/dashboard")
+                }
+                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition cursor-pointer"
+              >
+                Login with SSO
+              </button>
             </div>
           </form>
         </div>

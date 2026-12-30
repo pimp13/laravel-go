@@ -29,7 +29,7 @@ export default function Dashboard({ cardText, userSession }: any) {
     })
       .then((res) => res.json())
       .then((data) => console.log(data))
-      .catch((err) => console.log("err", err));
+      .catch(console.log);
   }, []);
 
   const msgFromGo = flash.message;
