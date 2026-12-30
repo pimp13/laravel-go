@@ -532,14 +532,8 @@ func Me(r *web.Request) *web.Response {
 			"message": "authenticated required!",
 		}).WithStatus(http.StatusUnauthorized)
 	}
+
 	context, ok := FromContext(r)
-	if !ok {
-		return web.JSON(map[string]any{
-			"success": false,
-			"message": "authenticated required!!",
-		}).WithStatus(http.StatusUnauthorized)
-	}
-	context2, ok := r.Value(authUserKey{}).(*SessionUser)
 	if !ok {
 		return web.JSON(map[string]any{
 			"success": false,
@@ -553,7 +547,6 @@ func Me(r *web.Request) *web.Response {
 		"user":          sessionData.User,
 		"session":       sessionData,
 		"context":       context,
-		"context2":      context2,
 	})
 }
 
