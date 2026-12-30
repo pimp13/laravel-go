@@ -7,7 +7,18 @@ import (
 )
 
 var All = []laravel.Seeder{
-	{Name: "database", Run: database},
+	{
+		Name: "database",
+		Run:  database,
+	},
+	{
+		Name: "categories",
+		Run:  categories,
+	},
+	{
+		Name: "articles",
+		Run:  articles,
+	},
 }
 
 func database(ctx context.Context) error {
