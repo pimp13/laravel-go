@@ -121,6 +121,7 @@ func categories(ctx context.Context) error {
 				"title":       item.Title,
 				"slug":        item.Slug,
 				"description": item.Description,
+				"is_active":   true,
 				"created_at":  now,
 				"updated_at":  now,
 			},
