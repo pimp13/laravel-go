@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/session"
 	"go.laravel.com/web"
@@ -524,30 +525,35 @@ func Callback(r *web.Request) *web.Response {
 // @Success      200 {object} MeResponse
 // @Failure      401 {object} AuthErrorResponse "User is not authenticated"
 // @Router       /api/auth/me [get]
-func Me(r *web.Request) *web.Response {
-	sessionData, ok := FromSession(r.Session())
-	if !ok || sessionData.User == nil || sessionData == nil {
-		return web.JSON(map[string]any{
-			"success": false,
-			"message": "authenticated required!",
-		}).WithStatus(http.StatusUnauthorized)
-	}
+func Me(cfg *config.Config) web.Handler {
+	return func(r *web.Request) *web.Response {
+		// sessionData, ok := FromSession(r.Session())
+		// if !ok || sessionData.User == nil || sessionData == nil {
+		// 	return web.JSON(map[string]any{
+		// 		"success": false,
+		// 		"message": "authenticated required!",
+		// 	}).WithStatus(http.StatusUnauthorized)
+		// }
 
-	context, ok := FromContext(r)
-	if !ok {
-		return web.JSON(map[string]any{
-			"success": false,
-			"message": "authenticated required!!",
-		}).WithStatus(http.StatusUnauthorized)
-	}
+		user, ok := FromContext(r)
+		if !ok {
+			return web.JSON(map[string]any{
+				"success": false,
+				"message": "authenticated required!!",
+			}).WithStatus(http.StatusUnauthorized)
+		}
 
-	return web.JSON(map[string]any{
-		"success":       true,
-		"authenticated": true,
-		"user":          sessionData.User,
-		"session":       sessionData,
-		"context":       context,
-	})
+		return web.JSON(map[string]any{
+			"success":       true,
+			"authenticated": true,
+			"data": map[string]any{
+				"user": user,
+			},
+			"appEnv": cfg.App.Env,
+			// "userSession":          sessionData.User,
+			// "session":       sessionData,
+		})
+	}
 }
 
 // POST /api/auth/logout

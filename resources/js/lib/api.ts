@@ -1,13 +1,10 @@
-export const API_URL =
-//  process.env.NEXT_PUBLIC_API_URL ?? 
-"http://localhost:3000";
+export const API_URL = import.meta.env.VITE_APP_URL ?? "http://localhost:4000";
 export const GO_API_URL =
-  // process.env.NEXT_PUBLIC_GO_API_URL ?? 
-  "http://localhost:7000/api";
+  import.meta.env.VITE_GO_API_URL ?? "http://localhost:7000/api";
 export const GO_ORIGIN =
-  // process.env.NEXT_PUBLIC_GO_ORIGIN ??
-  // process.env.NEXT_PUBLIC_SSO_IDP_URL ??
-  "http://localhost:8080";
+  import.meta.env.VITE_GO_ORIGIN ??
+  import.meta.env.VITE_SSO_IDP_URL ??
+  "http://localhost:8000";
 
 /** Resolve a stored media path or absolute URL for display. */
 export function mediaURL(value?: string | null): string {
@@ -105,6 +102,42 @@ export async function apiFetch<T>(
   }
 
   return payload;
+}
+
+export async function apiFetchRaw<T>(
+  path: string,
+  init?: RequestInit,
+  basePath: string = API_URL,
+): Promise<T> {
+  const headers = new Headers(init?.headers);
+
+  const isFormData =
+    typeof FormData !== "undefined" && init?.body instanceof FormData;
+
+  if (init?.body != null && !headers.has("Content-Type") && !isFormData) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(`${basePath}${path}`, {
+    ...init,
+    credentials: "include",
+    headers,
+  });
+
+  if (!response.ok) {
+    let message = "Request failed";
+
+    try {
+      const payload = await response.json();
+      message = payload?.message || message;
+    } catch {
+      // Response has no JSON body.
+    }
+
+    throw new ApiError(message, response.status);
+  }
+
+  return (await response.json()) as T;
 }
 
 export function goApiFetch<T>(path: string, init?: RequestInit) {

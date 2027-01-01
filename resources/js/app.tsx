@@ -6,4 +6,5 @@ void createInertiaApp({
     progress: {
         color: '#F53003',
     },
+    dev: import.meta.env.DEV ?? false,
 });

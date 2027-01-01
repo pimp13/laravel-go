@@ -67,7 +67,7 @@ func ssoRoutes(route *routing.Router, cfg *config.Config) {
 	route.Prefix("/auth").Group(func(a *routing.Router) {
 		a.Get("/login", sso.Login)
 		a.Get("/callback", sso.Callback)
-		a.Get("/me", sso.Me).Middleware(sso.RequireAuth{
+		a.Get("/me", sso.Me(cfg)).Middleware(sso.RequireAuth{
 			CheckSSO: true,
 		})
 		a.Post("/logout", sso.Logout)

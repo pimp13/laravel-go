@@ -23,16 +23,6 @@ export default function Dashboard({ cardText, userSession }: any) {
   const { post, processing } = useForm({});
   const { flash } = usePage();
 
-  useEffect(() => {
-    fetch("http://localhost:8000/api/auth/me", {
-      method: "GET",
-      credentials: "include",
-    })
-      .then((res) => res.json())
-      .then((data) => console.log(data))
-      .catch(console.log);
-  }, []);
-
   const msgFromGo = flash.message;
   console.log(msgFromGo);
 

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link, useForm } from "@inertiajs/react";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 function getInitials(name: string) {
   return name
@@ -28,7 +29,19 @@ function getInitials(name: string) {
 
 export function UserMenu() {
   const { post, processing } = useForm({});
-  // const { data: user, isLoading } = useCurrentUser();
+  const { data: userData, isLoading } = useCurrentUser();
+
+  if (isLoading) {
+    return <Skeleton className="size-8 rounded-full" />;
+  }
+
+  if (!userData || !userData.user) {
+    return (
+      <Button variant="outline" size="sm" render={<Link href="/login" />}>
+        Sign in
+      </Button>
+    );
+  }
 
   const handleLogout = (e: any) => {
     e.preventDefault();
@@ -37,24 +50,7 @@ export function UserMenu() {
     });
   };
 
-  const user = {
-    avatar: null,
-    name: "pouya",
-    username: "devpouyagh",
-    email: "devpouya@gmail.com",
-  };
-
-  // if (isLoading) {
-  //   return <Skeleton className="size-8 rounded-full" />;
-  // }
-
-  // if (!user) {
-  //   return (
-  //     <Button variant="outline" size="sm" render={<Link href="/login" />}>
-  //       Sign in
-  //     </Button>
-  //   );
-  // }
+  const user = userData.user;
 
   return (
     <DropdownMenu>
@@ -62,9 +58,9 @@ export function UserMenu() {
         render={<Button variant="ghost" size="icon" className="rounded-full" />}
       >
         <Avatar size="lg">
-          {user.avatar ? (
+          {/* {user.avatar ? (
             <AvatarImage src={mediaURL(user.avatar)} alt={user.name} />
-          ) : null}
+          ) : null} */}
           <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
@@ -74,14 +70,15 @@ export function UserMenu() {
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-medium">{user.name}</span>
               <span className="text-xs text-muted-foreground">
-                {user.username ? `@${user.username}` : user.email}
+                {/* {user.username ? `@${user.username}` : user.email} */}
+                {user.email}
               </span>
             </div>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem render={<Link href={`/@/${user.username}`} />}>
+          <DropdownMenuItem render={<Link href={`/@/${user.name}`} />}>
             <UserIcon />
             Profile
           </DropdownMenuItem>
