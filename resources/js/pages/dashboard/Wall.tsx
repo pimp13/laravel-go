@@ -1,5 +1,4 @@
-import { DashboardLayout } from "@/components/dashboard/Layout";
-import { MainLayout } from "@/components/layouts/main-layout";
+
 import { useForm, Head, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 
@@ -90,8 +89,8 @@ export default function Dashboard({ cardText, userSession }: any) {
   );
 }
 
-Dashboard.layout = (page: any) => (
-  <MainLayout>
-    <DashboardLayout>{page}</DashboardLayout>
-  </MainLayout>
-);
+// Dashboard.layout = (page: any) => (
+//   <MainLayout>
+//     <DashboardLayout>{page}</DashboardLayout>
+//   </MainLayout>
+// );

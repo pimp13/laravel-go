@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/dashboard/article"
 	"app/handlers/dashboard/category"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
@@ -48,6 +49,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	}).Group(func(route *routing.Router) {
 		route.Get("/", dashboard.Show).Name("dashboard")
 		route.Get("/category", category.Show)
+		route.Get("/article", article.RenderAllPage)
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
