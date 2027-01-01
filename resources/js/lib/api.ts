@@ -1,9 +1,12 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+export const API_URL =
+//  process.env.NEXT_PUBLIC_API_URL ?? 
+"http://localhost:3000";
 export const GO_API_URL =
-  process.env.NEXT_PUBLIC_GO_API_URL ?? "http://localhost:7000/api";
+  // process.env.NEXT_PUBLIC_GO_API_URL ?? 
+  "http://localhost:7000/api";
 export const GO_ORIGIN =
-  process.env.NEXT_PUBLIC_GO_ORIGIN ??
-  process.env.NEXT_PUBLIC_SSO_IDP_URL ??
+  // process.env.NEXT_PUBLIC_GO_ORIGIN ??
+  // process.env.NEXT_PUBLIC_SSO_IDP_URL ??
   "http://localhost:8080";
 
 /** Resolve a stored media path or absolute URL for display. */

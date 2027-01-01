@@ -1,4 +1,5 @@
-import { DashboardLayout } from "@/components/dashboard/Layout";
+import { MainLayout } from "@/components/layout/main-layout";
+import { DashboardLayout } from "./dashboard/layout";
 
 export default function AboutPage({ testProp }: { testProp: string }) {
   return (
@@ -14,4 +15,4 @@ export default function AboutPage({ testProp }: { testProp: string }) {
   );
 }
 
-AboutPage.layout = (page: any) => <DashboardLayout>{page}</DashboardLayout>;
+AboutPage.layout = [MainLayout, DashboardLayout];

@@ -37,8 +37,9 @@ export function AppSidebar() {
 
   const navItems = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboardIcon },
-    { href: "/articles", label: "Read articles", icon: BookIcon },
-    { href: "/chan", label: "Open Chan", icon: MessageSquareIcon },
+    { href: "/dashboard/article", label: "Read articles", icon: BookIcon },
+    { href: "/dashboard/category", label: "Category", icon: MessageSquareIcon },
+    { href: "/dashboard/about", label: "About", icon: MessageSquareIcon },
     // ...(isAdmin
     //   ? [
     //       { href: "/dashboard/chan", label: "Chan admin", icon: ShieldIcon },

@@ -1,7 +1,7 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-// import { UserMenu } from "@/components/layout/user-menu";
+import { UserMenu } from "./user-menu";
 
 type SiteHeaderProps = {
   title: string;
@@ -27,7 +27,7 @@ export function SiteHeader({ title, description }: SiteHeaderProps) {
         <div className="md:hidden">
           <ThemeToggle />
         </div>
-        {/* <UserMenu /> */}
+        <UserMenu />
       </div>
     </header>
   );

@@ -1,6 +1,7 @@
-
+import { MainLayout } from "@/components/layout/main-layout";
 import { useForm, Head, usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
+import { DashboardLayout } from "./layout";
 
 interface Auth {
   created_at: string;
@@ -84,13 +85,18 @@ export default function Dashboard({ cardText, userSession }: any) {
         >
           click me
         </button>
+
+        <button
+          className="bg-red-500 text-white"
+          onClick={() => {
+            console.log("Hello");
+          }}
+        >
+          Click me2
+        </button>
       </div>
     </>
   );
 }
 
-// Dashboard.layout = (page: any) => (
-//   <MainLayout>
-//     <DashboardLayout>{page}</DashboardLayout>
-//   </MainLayout>
-// );
+Dashboard.layout = [MainLayout, DashboardLayout];
